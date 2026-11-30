@@ -576,12 +576,29 @@ $('#btnCalib').addEventListener('click', () => {
 });
 
 // ---------- ホール ----------
+// 27ホール等で9ホールごとのコース名がある場合（course.nines: [{ name: '西', start: 1 }, ...]）は「西3番」のように表示する
+function nineOf(no) {
+  const n = +no;
+  return (course.nines || []).filter((x) => n >= x.start).at(-1) ?? null;
+}
+const holeMark = (no) => { const x = nineOf(no); return x ? `${x.name}${+no - x.start + 1}` : `${no}`; };
+const holeLabel = (no) => `${holeMark(no)}番`;
+// 公式距離（2グリーンでBを使っていて B の距離があればそちら）
+const officialYd = (no) => { const inf = course.info?.[no]; return inf ? (state.greenSel === 'B' && inf.ydB ? inf.ydB : inf.yd) : null; };
 function renderHoleSelect() {
   const opts = [`<option value="">${course.short ?? ''} フリー</option>`];
+  let group = null;
   for (let i = 1; i <= course.holeCount; i++) {
+    const nine = nineOf(i);
+    if (nine && nine !== group) {
+      if (group) opts.push('</optgroup>');
+      opts.push(`<optgroup label="${nine.name}コース">`);
+      group = nine;
+    }
     const inf = course.info?.[i];
-    opts.push(`<option value="${i}">${i}番${inf ? ` P${inf.par} ${inf.yd}y` : ''}${holes[i] ? '' : '（未登録）'}</option>`);
+    opts.push(`<option value="${i}">${holeLabel(i)}${inf ? ` P${inf.par} ${officialYd(i)}y` : ''}${holes[i] ? '' : '（未登録）'}</option>`);
   }
+  if (group) opts.push('</optgroup>');
   $('#hole').innerHTML = opts.join('');
   $('#hole').value = state.hole;
 }
@@ -592,7 +609,7 @@ function renderHoleMarkers() {
   holeMarkers = [];
   for (const [no, h] of Object.entries(holes)) {
     const active = greenOf(h);
-    const g = Object.assign(document.createElement('div'), { className: 'mk-hole', textContent: no });
+    const g = Object.assign(document.createElement('div'), { className: `mk-hole${nineOf(no) ? ' wide' : ''}`, textContent: holeMark(no) });
     const t = Object.assign(document.createElement('div'), { className: 'mk-tee' });
     holeMarkers.push(new maplibregl.Marker({ element: g }).setLngLat(active).addTo(map));
     holeMarkers.push(new maplibregl.Marker({ element: t }).setLngLat(h.tee).addTo(map));
@@ -621,7 +638,8 @@ $('#btnGreen').addEventListener('click', () => {
   }
   renderGreenToggle(); renderHoleMarkers(); renderRings();
   const h = holes[state.hole];
-  if (h && !h.green2 && state.greenSel === 'B') toast(`${state.hole}番はBグリーン未登録のため Aグリーンを使います`);
+  if (h && !h.green2 && state.greenSel === 'B') toast(`${holeLabel(state.hole)}はBグリーン未登録のため Aグリーンを使います`);
+  renderHoleSelect();   // 公式距離をA/Bに合わせて表示し直す
   scheduleRecompute(); persist();
 });
 renderGreenToggle();
@@ -656,7 +674,7 @@ function goHole(no) {
 
 function startEdit(no) {
   state.editing = { hole: no, step: 'tee' };
-  $('#bannerText').textContent = `${no}番: ティーの位置をタップ`;
+  $('#bannerText').textContent = `${holeLabel(no)}: ティーの位置をタップ`;
   $('#bannerSkip').hidden = true;
   $('#banner').hidden = false;
 }
@@ -674,7 +692,7 @@ function finishEdit(h) {
   renderHoleStatus();
   const inf = course.info?.[no];
   const len = (g) => fmtD(G.distance(h.tee, g));
-  toast(`${no}番を登録（${len(h.green)}${h.green2 ? `・B ${len(h.green2)}` : ''}${inf ? ` ／ 公式 ${inf.yd}y` : ''}）`, 4000);
+  toast(`${holeLabel(no)}を登録（${len(h.green)}${h.green2 ? `・B ${len(h.green2)}` : ''}${inf ? ` ／ 公式 ${inf.yd}y${inf.ydB ? `・B ${inf.ydB}y` : ''}` : ''}）`, 4000);
   goHole(no);
 }
 function handleEditClick(p) {
@@ -682,13 +700,13 @@ function handleEditClick(p) {
   if (ed.step === 'tee') {
     ed.tee = p;
     ed.step = 'green';
-    $('#bannerText').textContent = `${ed.hole}番: ${twoGreens ? 'Aグリーン' : 'グリーン'}中心をタップ`;
+    $('#bannerText').textContent = `${holeLabel(ed.hole)}: ${twoGreens ? 'Aグリーン' : 'グリーン'}中心をタップ`;
     return;
   }
   if (ed.step === 'green' && twoGreens) {
     ed.green = p;
     ed.step = 'green2';
-    $('#bannerText').textContent = `${ed.hole}番: Bグリーン中心をタップ`;
+    $('#bannerText').textContent = `${holeLabel(ed.hole)}: Bグリーン中心をタップ`;
     $('#bannerSkip').hidden = false;
     return;
   }
