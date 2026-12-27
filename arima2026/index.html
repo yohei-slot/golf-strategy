@@ -140,6 +140,8 @@ select,input,button{font:inherit;color:inherit}select,input{background:var(--sur
 #syn input,#syn select{min-width:0}#sy-k{flex:1 1 130px}#sy-o{width:96px;text-align:right}#sy-b{width:120px;text-align:right}
 #sy-t th,#sy-t td{padding:7px 6px}#sy-t .ty{display:block;font-size:11px;color:var(--muted);line-height:1.4}#sy-t .arrow{color:var(--muted);margin:0 1px;font-size:11px}
 #sy-t input{width:76px;text-align:right;padding:6px 5px}.del{background:none;border:0;padding:8px 10px;cursor:pointer;color:var(--muted);font-size:16px;line-height:1}.del:hover{color:var(--accent)}
+#sy-wrap summary{cursor:pointer;font-weight:700;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);list-style:none;display:flex;justify-content:space-between;gap:8px;touch-action:manipulation}
+#sy-wrap summary::-webkit-details-marker{display:none}#sy-wrap summary::after{content:"開く ▼";font-size:12px;color:var(--accent);white-space:nowrap}#sy-wrap[open] summary::after{content:"たたむ ▲"}#sy-wrap[open] summary{margin-bottom:8px}
 #sy-msg:empty,#sy-warn:empty{display:none}#sy-warn{background:var(--warn-bg);border-radius:6px;padding:8px 10px;font-size:13px}
 .pk{display:flex;flex-direction:column;gap:4px}.pk .lb{font-size:12px;font-weight:700;color:var(--muted)}.pk .g{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 .pk button{font:inherit;font-weight:700;font-size:15px;height:38px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
@@ -165,9 +167,9 @@ select,input,button{font:inherit;color:inherit}select,input{background:var(--sur
       <button class="btn" id="sy-add" type="button">追加</button>
     </div>
     <p class="note" id="sy-msg" role="status"></p>
-    <div class="scroll" id="sy-wrap" hidden>
+    <details id="sy-wrap" hidden><summary><span id="sy-cnt"></span></summary><div class="scroll">
       <table id="sy-t"><thead><tr><th>買い目・的中確率</th><th>オッズ</th><th>金額</th><th>払い戻し</th><th><span aria-label="削除"></span></th></tr></thead><tbody></tbody></table>
-    </div>
+    </div></details>
     <div class="row">
       <label for="sy-b" class="note">予算</label>
       <input id="sy-b" type="number" inputmode="numeric" min="100" step="100" value="3000"><span>円</span>
@@ -407,11 +409,12 @@ function expand(t,ns){ // 入力した番号 → 買い目の配列（多けれ�
   if(!ordered(t))ns=ns.slice().sort((a,b)=>a-b);
   go([],0);return r;
 }
+const foldSyn=()=>{$('sy-wrap').open=syn.length<=5}; // 6点以上はたたんでおく
 function addSyn(t,ks,o){
   let add=0,upd=0;
   for(const k of ks){const e=syn.find(b=>b.t===t&&b.k.join()===k.join());
     if(e){if(o)e.o=o;upd++}else{syn.push({t,k,o:o||odds(t,k)||''});add++}}
-  buildSyn();return{add,upd};
+  if(add)foldSyn();buildSyn();return{add,upd};
 }
 // 番号の選択：通常は入力欄と連動、フォーメーションは着順（頭目）ごと
 let fm=[[],[],[]];
@@ -463,6 +466,8 @@ function addFromText(){
 }
 function buildSyn(){
   $('sy-wrap').hidden=!syn.length;
+  const by=Object.keys(TN).map(t=>[TN[t],syn.filter(b=>b.t===t).length]).filter(x=>x[1]);
+  $('sy-cnt').textContent=`買い目 ${syn.length}点`+(by.length>1?`（${by.map(x=>x[0]+' '+x[1]).join('・')}）`:by.length?`（${by[0][0]}）`:'');
   $('sy-t').tBodies[0].innerHTML=syn.map((b,x)=>`<tr><td><span class="ty">${TN[b.t]} <span data-p="${x}"></span></span>${label(b.t,b.k)}</td><td><input type="number" inputmode="decimal" min="1" step="0.1" data-o="${x}" enterkeyhint="next" value="${b.o}" aria-label="${TN[b.t]} ${b.k.map(n=>b.t==='waku'?n:n+1).join('-')} のオッズ"></td><td data-s="${x}">–</td><td data-r="${x}">–</td><td><button type="button" class="del" data-d="${x}" aria-label="${TN[b.t]} ${b.k.map(n=>b.t==='waku'?n:n+1).join('-')} を削除">×</button></td></tr>`).join('');
   calcSyn();
 }
@@ -546,7 +551,7 @@ $('ck-type').addEventListener('change',()=>{setCheckerOptions();fillChecker();re
 ['ck-a','ck-b','ck-c'].forEach(id=>$(id).addEventListener('change',()=>{fillChecker();renderChecker()}));
 $('ck-odds').addEventListener('input',renderChecker);
 document.querySelectorAll('.oat').forEach(e=>e.textContent=ODDS_AT);
-drawPick();fillChecker();loadSyn();S=stats(readP());buildSyn();recalc();
+drawPick();fillChecker();loadSyn();foldSyn();S=stats(readP());buildSyn();recalc();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
