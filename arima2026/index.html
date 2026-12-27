@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有馬記念2026 買い下限オッズ表</title>
+<meta name="claude:search" content="2026年12月27日の第71回有馬記念について、全16頭の予想勝率と、単勝・複勝・枠連・馬連・ワイド・馬単・3連複・3連単の全4,468通りの的中確率と買い下限オッズを一覧できる競馬の期待値計算ツール。目標回収率や各馬の勝率を変えると全通りを再計算し、実際のオッズを入れて買いか見送りかを判定できる。枠色の馬番チップが並ぶ表中心のページ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 配置: 1カラムの帳票。上から 設定→16頭の確率→オッズ判定→全通り表→根拠。数字は等幅、馬番は枠色チップ */
+:root{--bg:#f4f2f0;--surface:#fffefd;--ink:#1f1a1b;--muted:#665c5d;--line:#ddd6d4;--accent:#8a1c2b;--accent-ink:#fff;--good:#17734a;--good-bg:#e2f2e9;--warn-bg:#f6ecd9;
+ --display:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#171415;--surface:#211d1e;--ink:#ece7e6;--muted:#a79d9d;--line:#3b3435;--accent:#e58492;--accent-ink:#22090d;--good:#6fd09c;--good-bg:#17342a;--warn-bg:#3a3020}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171415;--surface:#211d1e;--ink:#ece7e6;--muted:#a79d9d;--line:#3b3435;--accent:#e58492;--accent-ink:#22090d;--good:#6fd09c;--good-bg:#17342a;--warn-bg:#3a3020}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--display);font-weight:800;text-wrap:balance;margin:0;line-height:1.3}
+h2{font-size:20px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+p{margin:0}a{color:var(--accent)}
+section{display:flex;flex-direction:column;gap:12px}
+.note{color:var(--muted);font-size:13px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;font-weight:700;color:var(--muted);background:var(--bg)}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}
+select,input,button{font:inherit;color:inherit}select,input{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.mast{gap:8px}.mast h1{font-size:28px}.mast h1 span{display:inline-block}.mast .meta{font-size:13px;color:var(--muted);font-weight:500}
+.rule{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.rule b{font-weight:700}
+.w{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;border-radius:4px;font-size:12px;font-weight:700;line-height:1;border:1px solid transparent}
+.w1{background:#fff;color:#111;border-color:#8b8585}.w2{background:#1b1b1b;color:#fff;border-color:#777}.w3{background:#d42a3c;color:#fff}.w4{background:#1f5fc0;color:#fff}
+.w5{background:#f4c900;color:#111}.w6{background:#1d9550;color:#fff}.w7{background:#f08a1c;color:#111}.w8{background:#f397b8;color:#111}
+</style>
+<section class="mast">
+  <p class="meta">第71回 有馬記念（GⅠ）｜2026年12月27日（日）15:40 中山 芝2500m｜16頭</p>
+  <h1><span>有馬記念2026</span> <span>買い下限オッズ表</span></h1>
+  <p class="meta">12月27日（当日・芝は稍重）に作り直した版。予想オッズは使わず、レーティングと実績から確率を出しています。</p>
+  <div class="rule">
+    <p><b>使い方：</b>発売中のオッズがこの表の「買い下限」以上なら、その買い目は目標回収率を満たす計算になります。下回るなら見送りです。</p>
+    <p class="note">複勝とワイドは、表示されるオッズ幅の低いほうの数字と比べてください。確率が外れていれば結論も変わるので、賭ける額は失ってよい範囲に。</p>
+  </div>
+</section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.ctl label{font-weight:700;font-size:14px}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}.btn:hover{border-color:var(--accent)}
+#horses th,#horses td{padding:7px 6px}#horses td:first-child{white-space:normal;min-width:118px;font-size:13px;line-height:1.4}#horses .nm{font-weight:700;margin-left:5px}#horses .jk{display:block;color:var(--muted);font-size:11px;line-height:1.3;margin-top:2px}
+#horses input.wt{width:54px}#horses input{width:66px;text-align:right;padding:5px 4px;-moz-appearance:textfield;appearance:textfield}#horses input::-webkit-outer-spin-button,#horses input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#psum{font-size:13px;color:var(--muted)}
+</style>
+<section>
+  <h2>16頭の予想確率</h2>
+  <div class="ctl">
+    <label for="target">目標回収率</label>
+    <select id="target">
+      <option value="1">100%（損益分岐）</option>
+      <option value="1.1">110%</option>
+      <option value="1.2" selected>120%（標準）</option>
+      <option value="1.3">130%</option>
+      <option value="1.5">150%</option>
+    </select>
+    <button class="btn" id="reset" type="button">初期値に戻す</button>
+  </div>
+  <p class="note">「当日増減kg」に当日の馬体重の前走比（例 +6、-12）を入れると、勝率と下の全通りを計算し直します。初期値は12月24日発表の調教後馬体重で計算しています。勝率を直接書き換えることもできます（合計は自動で100%に直します）。<span id="psum"></span></p>
+  <div class="scroll">
+    <table id="horses">
+      <thead><tr><th>馬番・馬名</th><th>当日増減kg</th><th>勝率%</th><th>単勝下限</th><th>複勝率</th><th>複勝下限</th><th>連対率</th></tr></thead>
+      <tbody>
+<tr><td><span class="w w1">1</span><span class="nm">クロワデュノール</span><span class="jk">牡4・C.デムーロ<br>調教後522kg（+12）</span></td><td><input class="wt" id="w1" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="クロワデュノールの当日馬体重の前走比"></td><td><input id="p1" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="12.20" aria-label="クロワデュノールの勝率"></td><td id="hw-1">9.9</td><td id="h3-1">33.6%</td><td id="hp-1">3.6</td><td id="h2-1">23.5%</td></tr>
+<tr><td><span class="w w1">2</span><span class="nm">ダノンデサイル</span><span class="jk">牡5・戸崎圭太<br>調教後524kg（+8）</span></td><td><input class="wt" id="w2" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="ダノンデサイルの当日馬体重の前走比"></td><td><input id="p2" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="19.03" aria-label="ダノンデサイルの勝率"></td><td id="hw-2">6.4</td><td id="h3-2">45.2%</td><td id="hp-2">2.7</td><td id="h2-2">33.7%</td></tr>
+<tr><td><span class="w w2">3</span><span class="nm">エコロディノス</span><span class="jk">牡4・田口貫太<br>調教後498kg（+12）</span></td><td><input class="wt" id="w3" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="エコロディノスの当日馬体重の前走比"></td><td><input id="p3" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="1.06" aria-label="エコロディノスの勝率"></td><td id="hw-3">114</td><td id="h3-3">5.46%</td><td id="hp-3">22.0</td><td id="h2-3">2.82%</td></tr>
+<tr><td><span class="w w2">4</span><span class="nm">アドマイヤテラ</span><span class="jk">牡5・岩田康誠<br>調教後514kg（前走海外）</span></td><td><input class="wt" id="w4" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="アドマイヤテラの当日馬体重の前走比"></td><td><input id="p4" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="1.81" aria-label="アドマイヤテラの勝率"></td><td id="hw-4">66.4</td><td id="h3-4">8.19%</td><td id="hp-4">14.7</td><td id="h2-4">4.51%</td></tr>
+<tr><td><span class="w w3">5</span><span class="nm">ファミリータイム</span><span class="jk">牡5・菅原明良<br>調教後480kg（+2）</span></td><td><input class="wt" id="w5" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="ファミリータイムの当日馬体重の前走比"></td><td><input id="p5" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="0.53" aria-label="ファミリータイムの勝率"></td><td id="hw-5">227</td><td id="h3-5">3.24%</td><td id="hp-5">37.0</td><td id="h2-5">1.54%</td></tr>
+<tr><td><span class="w w3">6</span><span class="nm">ヴェルテンベルク</span><span class="jk">牡6・横山典弘<br>調教後498kg（+14）</span></td><td><input class="wt" id="w6" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="ヴェルテンベルクの当日馬体重の前走比"></td><td><input id="p6" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="0.79" aria-label="ヴェルテンベルクの勝率"></td><td id="hw-6">152</td><td id="h3-6">4.38%</td><td id="hp-6">27.5</td><td id="h2-6">2.18%</td></tr>
+<tr><td><span class="w w4">7</span><span class="nm">コスモキュランダ</span><span class="jk">牡5・丹内祐次<br>調教後530kg（+4）</span></td><td><input class="wt" id="w7" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="コスモキュランダの当日馬体重の前走比"></td><td><input id="p7" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="3.96" aria-label="コスモキュランダの勝率"></td><td id="hw-7">30.4</td><td id="h3-7">14.8%</td><td id="hp-7">8.2</td><td id="h2-7">8.94%</td></tr>
+<tr><td><span class="w w4">8</span><span class="nm">メイショウタバル</span><span class="jk">牡5・武豊<br>調教後510kg（+10）</span></td><td><input class="wt" id="w8" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="メイショウタバルの当日馬体重の前走比"></td><td><input id="p8" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="11.47" aria-label="メイショウタバルの勝率"></td><td id="hw-8">10.5</td><td id="h3-8">32.2%</td><td id="hp-8">3.8</td><td id="h2-8">22.3%</td></tr>
+<tr><td><span class="w w5">9</span><span class="nm">スティンガーグラス</span><span class="jk">牡5・T.マーカンド<br>調教後492kg（+12）</span></td><td><input class="wt" id="w9" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="スティンガーグラスの当日馬体重の前走比"></td><td><input id="p9" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="0.44" aria-label="スティンガーグラスの勝率"></td><td id="hw-9">273</td><td id="h3-9">2.82%</td><td id="hp-9">42.6</td><td id="h2-9">1.31%</td></tr>
+<tr><td><span class="w w5">10</span><span class="nm">マスカレードボール</span><span class="jk">牡4・C.ルメール<br>調教後484kg（+6）</span></td><td><input class="wt" id="w10" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="マスカレードボールの当日馬体重の前走比"></td><td><input id="p10" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="14.77" aria-label="マスカレードボールの勝率"></td><td id="hw-10">8.2</td><td id="h3-10">38.3%</td><td id="hp-10">3.2</td><td id="h2-10">27.5%</td></tr>
+<tr><td><span class="w w6">11</span><span class="nm">レガレイラ</span><span class="jk">牝5・岩田望来<br>調教後492kg（-2）</span></td><td><input class="wt" id="w11" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="レガレイラの当日馬体重の前走比"></td><td><input id="p11" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="5.88" aria-label="レガレイラの勝率"></td><td id="hw-11">20.5</td><td id="h3-11">19.9%</td><td id="hp-11">6.1</td><td id="h2-11">12.6%</td></tr>
+<tr><td><span class="w w6">12</span><span class="nm">ヘデントール</span><span class="jk">牡5・A.プーシャン<br>調教後489kg（+3）</span></td><td><input class="wt" id="w12" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="ヘデントールの当日馬体重の前走比"></td><td><input id="p12" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="1.30" aria-label="ヘデントールの勝率"></td><td id="hw-12">92.4</td><td id="h3-12">6.37%</td><td id="hp-12">18.9</td><td id="h2-12">3.37%</td></tr>
+<tr><td><span class="w w7">13</span><span class="nm">ロブチェン</span><span class="jk">牡3・松山弘平<br>調教後524kg（+10）</span></td><td><input class="wt" id="w13" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="ロブチェンの当日馬体重の前走比"></td><td><input id="p13" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="9.79" aria-label="ロブチェンの勝率"></td><td id="hw-13">12.3</td><td id="h3-13">28.8%</td><td id="hp-13">4.2</td><td id="h2-13">19.5%</td></tr>
+<tr><td><span class="w w7">14</span><span class="nm">ジュウリョクピエロ</span><span class="jk">牝3・今村聖奈<br>調教後488kg（+8）</span></td><td><input class="wt" id="w14" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="ジュウリョクピエロの当日馬体重の前走比"></td><td><input id="p14" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="2.78" aria-label="ジュウリョクピエロの勝率"></td><td id="hw-14">43.2</td><td id="h3-14">11.3%</td><td id="hp-14">10.6</td><td id="h2-14">6.56%</td></tr>
+<tr><td><span class="w w8">15</span><span class="nm">バステール</span><span class="jk">牡3・川田将雅<br>調教後468kg（+4）</span></td><td><input class="wt" id="w15" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="バステールの当日馬体重の前走比"></td><td><input id="p15" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="8.02" aria-label="バステールの勝率"></td><td id="hw-15">15.0</td><td id="h3-15">24.9%</td><td id="hp-15">4.9</td><td id="h2-15">16.5%</td></tr>
+<tr><td><span class="w w8">16</span><span class="nm">ゴリアット</span><span class="jk">セ6・C.スミヨン<br>調教後498kg（+2）</span></td><td><input class="wt" id="w16" type="number" inputmode="text" step="2" placeholder="±kg" aria-label="ゴリアットの当日馬体重の前走比"></td><td><input id="p16" type="number" inputmode="decimal" min="0.01" max="99" step="0.01" value="6.18" aria-label="ゴリアットの勝率"></td><td id="hw-16">19.5</td><td id="h3-16">20.6%</td><td id="hp-16">5.9</td><td id="h2-16">13.2%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+.chk{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.chk .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.chk select{min-width:0;max-width:100%}#ck-odds{width:110px;text-align:right}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.out div{background:var(--bg);border-radius:6px;padding:8px 10px}.out span{display:block;font-size:12px;color:var(--muted)}.out strong{font-size:18px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--warn-bg);color:var(--ink)}
+.pill.go{background:var(--good-bg);color:var(--good)}
+</style>
+<section>
+  <h2>いまのオッズで判定する</h2>
+  <div class="chk">
+    <div class="row">
+      <label for="ck-type" class="note">券種</label>
+      <select id="ck-type">
+        <option value="win">単勝</option><option value="place">複勝</option><option value="waku">枠連</option><option value="quin">馬連</option>
+        <option value="wide">ワイド</option><option value="exa">馬単</option><option value="trio">3連複</option><option value="tri" selected>3連単</option>
+      </select>
+    </div>
+    <div class="row">
+      <select id="ck-a" aria-label="1頭目"></select>
+      <select id="ck-b" aria-label="2頭目"></select>
+      <select id="ck-c" aria-label="3頭目"></select>
+    </div>
+    <div class="row">
+      <label for="ck-odds" class="note">発売中のオッズ</label>
+      <input id="ck-odds" type="number" inputmode="decimal" min="1" step="0.1" placeholder="例 45.6">
+      <span>倍</span>
+    </div>
+    <div class="out">
+      <div><span>的中確率</span><strong id="ck-p">–</strong></div>
+      <div><span>買い下限オッズ</span><strong id="ck-min">–</strong></div>
+      <div><span>期待回収率</span><strong id="ck-ev">–</strong></div>
+      <div><span>判定</span><strong id="ck-res">–</strong></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:14px}
+.seg label small{font-weight:400;color:var(--muted);margin-left:4px}
+.seg input:checked+label{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.seg input:checked+label small{color:inherit;opacity:.8}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+#list td:first-child{white-space:nowrap}#list .arrow{color:var(--muted);margin:0 2px;font-size:11px}
+#list .sub{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+#grid th,#grid td{padding:5px 6px;font-size:12px;text-align:right;border-right:1px solid var(--line)}
+#grid th:first-child,#grid td:first-child{position:sticky;left:0;background:var(--bg);text-align:center;z-index:1}#grid thead th{text-align:center}
+#grid td.dg{color:var(--muted);text-align:center}
+#more{align-self:center}
+</style>
+<section>
+  <h2>全券種・全通りの買い下限</h2>
+  <div class="seg" role="radiogroup" aria-label="券種">
+    <input type="radio" name="bt" id="bt-win" value="win"><label for="bt-win">単勝<small>16</small></label>
+    <input type="radio" name="bt" id="bt-place" value="place"><label for="bt-place">複勝<small>16</small></label>
+    <input type="radio" name="bt" id="bt-waku" value="waku"><label for="bt-waku">枠連<small>36</small></label>
+    <input type="radio" name="bt" id="bt-quin" value="quin" checked><label for="bt-quin">馬連<small>120</small></label>
+    <input type="radio" name="bt" id="bt-wide" value="wide"><label for="bt-wide">ワイド<small>120</small></label>
+    <input type="radio" name="bt" id="bt-exa" value="exa"><label for="bt-exa">馬単<small>240</small></label>
+    <input type="radio" name="bt" id="bt-trio" value="trio"><label for="bt-trio">3連複<small>560</small></label>
+    <input type="radio" name="bt" id="bt-tri" value="tri"><label for="bt-tri">3連単<small>3,360</small></label>
+  </div>
+  <div class="ctl">
+    <label for="axis" class="note">含む馬</label>
+    <select id="axis"><option value="0">すべて</option></select>
+    <label for="sort" class="note">並び</label>
+    <select id="sort">
+      <option value="p">的中確率が高い順</option>
+      <option value="no">馬番順</option>
+    </select>
+  </div>
+  <p class="note" id="gridnote"></p>
+  <div class="scroll" id="gridwrap"><table id="grid"></table></div>
+  <div class="scroll">
+    <table id="list">
+      <thead><tr><th>買い目</th><th>的中確率</th><th>買い下限</th><th>損益分岐</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note" id="count"></p>
+  <button class="btn" id="more" type="button">続きを100件表示</button>
+</section>
+
+<style>
+.basis ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.basis li{max-width:68ch}
+.src{font-size:13px;color:var(--muted)}.src a{margin-right:10px;white-space:nowrap}
+</style>
+<section class="basis">
+  <h2>確率の出し方</h2>
+  <ul>
+    <li><b>予想オッズも実オッズも使っていません。</b>土台はJRAが発表した2026年のプレレーティングです。斤量差は3歳に4ポンド、牝馬に4ポンドを足して換算しました。</li>
+    <li><b>道悪・中山・ピークの時期で加減点（±3ポンド以内）。</b>稍重や重での成績、中山での実績、最高値を出したのが春で秋に近い走りがない馬の割引を、私の判断で入れています。</li>
+    <li><b>過去10年（2016〜2025年）の傾向で上下。</b>前走レース、前走着順、枠（内・中・外の3区分）、脚質、6歳以上、GⅠ3着内の実績の有無。標本の少なさを割り引き、内側の馬場が傷んでいるので枠の効きは半分にしました。</li>
+    <li><b>馬体重。</b>12月24日発表の調教後馬体重で前走比＋12kg以上の馬を少し割り引いています。当日の増減を入れると、＋14kg以上と−10kg以下を割り引いて計算し直します。</li>
+    <li><b>2・3着の確率は割引ハービル法、買い下限＝目標回収率÷的中確率。</b>ここは前の版と同じです。</li>
+    <li><b>弱いところ。</b>オッズを外したぶん、世の中の評価から大きくずれている可能性があります。加減点は主観で、パドックや当日の気配は入っていません。</li>
+  </ul>
+  <p class="src">出典：
+    <a href="https://www.jra.go.jp/datafile/ranking/g1/2026/arima.html">プレレーティング（JRA）</a>
+    <a href="https://the-ans.jp/chart/767427/">枠順・調教後馬体重（THE ANSWER）</a>
+    <a href="https://keiba-times.com/arima-kinen-2026-data/">過去10年データ（競馬TIMES）</a>
+    <a href="https://keiba-times.com/arima-kinen-2026-doaku/">道悪の成績（競馬TIMES）</a>
+    <a href="https://keiba-times.com/arima-kinen-2026-kansen/">当日の馬場（競馬TIMES）</a>
+    <a href="https://www.jra.go.jp/keiba/thisweek/2025/1228_1/">GⅠ実績の傾向（JRA）</a>
+    <a href="https://umasiru.com/archives/22907">追い切り評価（ウマシル）</a>
+  </p>
+</section>
+
+</main>
+<script>
+const HORSES=[{"no": 1, "name": "クロワデュノール", "waku": 1, "jk": "C.デムーロ", "p": 0.122, "s": 3.3748515260549996, "w0": -0.5, "y3": false}, {"no": 2, "name": "ダノンデサイル", "waku": 1, "jk": "戸崎圭太", "p": 0.19030000000000002, "s": 4.71653962447922, "w0": 0.0, "y3": false}, {"no": 3, "name": "エコロディノス", "waku": 2, "jk": "田口貫太", "p": 0.0106, "s": 0.29411260049909954, "w0": -0.5, "y3": false}, {"no": 4, "name": "アドマイヤテラ", "waku": 2, "jk": "岩田康誠", "p": 0.0181, "s": 0.44760247490717486, "w0": 0.0, "y3": false}, {"no": 5, "name": "ファミリータイム", "waku": 3, "jk": "菅原明良", "p": 0.0053, "s": 0.1306903066305253, "w0": 0.0, "y3": false}, {"no": 6, "name": "ヴェルテンベルク", "waku": 3, "jk": "横山典弘", "p": 0.0079, "s": 0.21964654733345604, "w0": -0.5, "y3": false}, {"no": 7, "name": "コスモキュランダ", "waku": 4, "jk": "丹内祐次", "p": 0.039599999999999996, "s": 0.9817464075895929, "w0": 0.0, "y3": false}, {"no": 8, "name": "メイショウタバル", "waku": 4, "jk": "武豊", "p": 0.11470000000000001, "s": 2.841595346373758, "w0": 0.0, "y3": false}, {"no": 9, "name": "スティンガーグラス", "waku": 5, "jk": "T.マーカンド", "p": 0.0044, "s": 0.12056966013529533, "w0": -0.5, "y3": false}, {"no": 10, "name": "マスカレードボール", "waku": 5, "jk": "C.ルメール", "p": 0.1477, "s": 3.6616408558749596, "w0": 0.0, "y3": false}, {"no": 11, "name": "レガレイラ", "waku": 6, "jk": "岩田望来", "p": 0.0588, "s": 1.4568854939292595, "w0": 0.0, "y3": false}, {"no": 12, "name": "ヘデントール", "waku": 6, "jk": "A.プーシャン", "p": 0.013000000000000001, "s": 0.3215753280538868, "w0": 0.0, "y3": false}, {"no": 13, "name": "ロブチェン", "waku": 7, "jk": "松山弘平", "p": 0.09789999999999999, "s": 2.4257812794006264, "w0": 0.0, "y3": true}, {"no": 14, "name": "ジュウリョクピエロ", "waku": 7, "jk": "今村聖奈", "p": 0.0278, "s": 0.6878736959464828, "w0": 0.0, "y3": true}, {"no": 15, "name": "バステール", "waku": 8, "jk": "川田将雅", "p": 0.0802, "s": 1.988882193771207, "w0": 0.0, "y3": true}, {"no": 16, "name": "ゴリアット", "waku": 8, "jk": "C.スミヨン", "p": 0.061799999999999994, "s": 1.5321255743934665, "w0": 0.0, "y3": false}];
+const RATE={win:.8,place:.8,waku:.775,quin:.775,wide:.775,exa:.75,trio:.75,tri:.725};
+const N=16,$=id=>document.getElementById(id);
+const chip=n=>`<span class="w w${HORSES[n].waku}">${n+1}</span>`;
+const wchip=w=>`<span class="w w${w}">${w}</span>`;
+
+// 勝率 → 1〜3着の全順列の確率（割引ハービル法）
+function stats(p){
+  const pw=l=>{const a=p.map(x=>Math.pow(x,l)),s=a.reduce((x,y)=>x+y,0);return a.map(x=>x/s)};
+  const a=pw(.81),b=pw(.65),T=new Float64Array(N*N*N),EX=new Float64Array(N*N),top2=new Float64Array(N),top3=new Float64Array(N);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(j===i)continue;const pij=p[i]*a[j]/(1-a[i]);
+    for(let k=0;k<N;k++){if(k===i||k===j)continue;const v=pij*b[k]/(1-b[i]-b[j]);T[i*256+j*16+k]=v;EX[i*16+j]+=v;top2[i]+=v;top2[j]+=v;top3[i]+=v;top3[j]+=v;top3[k]+=v}}
+  const t=(i,j,k)=>T[i*256+j*16+k];
+  const trio=(i,j,k)=>t(i,j,k)+t(i,k,j)+t(j,i,k)+t(j,k,i)+t(k,i,j)+t(k,j,i);
+  const quin=(i,j)=>EX[i*16+j]+EX[j*16+i];
+  const wide=(i,j)=>{let s=0;for(let k=0;k<N;k++)if(k!==i&&k!==j)s+=trio(i,j,k);return s};
+  const waku=(x,y)=>{let s=0;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const wi=HORSES[i].waku,wj=HORSES[j].waku;if((wi===x&&wj===y)||(wi===y&&wj===x))s+=quin(i,j)}return s};
+  return{p,top2,top3,t,trio,quin,wide,waku,exa:(i,j)=>EX[i*16+j]};
+}
+function prob(S,type,k){
+  switch(type){case'win':return S.p[k[0]];case'place':return S.top3[k[0]];case'waku':return S.waku(k[0],k[1]);case'quin':return S.quin(k[0],k[1]);
+    case'wide':return S.wide(k[0],k[1]);case'exa':return S.exa(k[0],k[1]);case'trio':return S.trio(k[0],k[1],k[2]);case'tri':return S.t(k[0],k[1],k[2])}
+}
+function keys(type){
+  const r=[];
+  if(type==='win'||type==='place')for(let i=0;i<N;i++)r.push([i]);
+  else if(type==='waku')for(let x=1;x<=8;x++)for(let y=x;y<=8;y++)r.push([x,y]);
+  else if(type==='quin'||type==='wide')for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)r.push([i,j]);
+  else if(type==='exa')for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i!==j)r.push([i,j])}
+  else if(type==='trio')for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)for(let k=j+1;k<N;k++)r.push([i,j,k]);
+  else for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++){if(i!==j&&j!==k&&i!==k)r.push([i,j,k])}
+  return r;
+}
+const ordered=t=>t==='exa'||t==='tri';
+function label(type,k){
+  if(type==='waku')return k.map(wchip).join('<span class="arrow">－</span>');
+  return k.map(chip).join(`<span class="arrow">${ordered(type)?'→':'－'}</span>`);
+}
+function fo(x){ // オッズ表示
+  if(!isFinite(x))return'–';
+  if(x<100)return (Math.ceil(x*10-1e-9)/10).toFixed(1);
+  if(x<1e6)return Math.ceil(x-1e-9).toLocaleString('ja-JP');
+  return Math.ceil(x/1e4).toLocaleString('ja-JP')+'万';
+}
+const minOdds=(pm,tg)=>Math.max(1.1,tg/pm);
+function fp(p){const x=p*100;return x>=10?x.toFixed(1)+'%':x>=1?x.toFixed(2)+'%':x>=.01?x.toFixed(3)+'%':x.toFixed(5)+'%'}
+
+const KLB=0.22;
+let S,shown=60,rows=[];
+const target=()=>parseFloat($('target').value)||1.2;
+const btype=()=>document.querySelector('input[name=bt]:checked').value;
+
+function readP(){
+  const raw=HORSES.map((h,i)=>{const v=parseFloat($('p'+(i+1)).value);return isFinite(v)&&v>0?Math.max(v,.01):.01});
+  const s=raw.reduce((x,y)=>x+y,0);
+  $('psum').textContent=Math.abs(s-100)>.6?` 入力の合計は${s.toFixed(1)}%です。100%に直して計算しています。`:'';
+  return raw.map(v=>v/s);
+}
+function renderHorses(){
+  const tg=target();
+  HORSES.forEach((h,i)=>{
+    $('h2-'+(i+1)).textContent=fp(S.top2[i]);$('h3-'+(i+1)).textContent=fp(S.top3[i]);
+    $('hw-'+(i+1)).textContent=fo(minOdds(S.p[i],tg));$('hp-'+(i+1)).textContent=fo(minOdds(S.top3[i],tg));
+  });
+}
+function buildRows(){
+  const type=btype(),tg=target(),ax=parseInt($('axis').value,10),sort=$('sort').value;
+  rows=keys(type).map(k=>({k,pm:prob(S,type,k)}));
+  if(ax>0)rows=rows.filter(r=>type==='waku'?r.k.includes(HORSES[ax-1].waku):r.k.includes(ax-1));
+  if(sort==='p')rows.sort((a,b)=>b.pm-a.pm);
+  shown=60;renderList();renderGrid();
+}
+function renderList(){
+  const type=btype(),tg=target();
+  $('list').tBodies[0].innerHTML=rows.slice(0,shown).map(r=>
+    `<tr><td>${label(type,r.k)}</td><td>${fp(r.pm)}</td><td><b>${fo(minOdds(r.pm,tg))}</b></td><td>${fo(minOdds(r.pm,1))}</td></tr>`).join('');
+  $('count').textContent=`${rows.length.toLocaleString('ja-JP')}通りのうち${Math.min(shown,rows.length)}件を表示。`;
+  $('more').hidden=shown>=rows.length;
+}
+function renderGrid(){
+  const type=btype(),tg=target(),g=$('grid'),wrap=$('gridwrap'),pair=['waku','quin','wide','exa'].includes(type);
+  wrap.hidden=!pair;$('gridnote').hidden=!pair;if(!pair){g.innerHTML='';return}
+  const n=type==='waku'?8:N,c=type==='waku'?i=>wchip(i+1):chip;
+  $('gridnote').textContent=type==='exa'?'早見表：行が1着、列が2着。数字は買い下限オッズです。':type==='waku'?'早見表：数字は買い下限オッズ。対角は同枠どうしの組み合わせです。':'早見表：数字は買い下限オッズ（行と列を入れ替えても同じ）。';
+  let h='<thead><tr><th></th>';for(let j=0;j<n;j++)h+=`<th>${c(j)}</th>`;h+='</tr></thead><tbody>';
+  for(let i=0;i<n;i++){h+=`<tr><td>${c(i)}</td>`;
+    for(let j=0;j<n;j++){
+      if(i===j&&type!=='waku'){h+='<td class="dg">–</td>';continue}
+      const k=type==='waku'?[Math.min(i,j)+1,Math.max(i,j)+1]:type==='exa'?[i,j]:[Math.min(i,j),Math.max(i,j)];
+      h+=`<td>${fo(minOdds(prob(S,type,k),tg))}</td>`}
+    h+='</tr>'}
+  g.innerHTML=h+'</tbody>';
+}
+function setCheckerOptions(){
+  const type=$('ck-type').value,n=type==='waku'?2:type==='win'||type==='place'?1:type==='trio'||type==='tri'?3:2;
+  const names=ordered(type)?['1着','2着','3着']:['1頭目','2頭目','3頭目'];
+  ['ck-a','ck-b','ck-c'].forEach((id,x)=>{
+    const el=$(id),old=el.value;el.hidden=x>=n;
+    el.innerHTML=type==='waku'?[1,2,3,4,5,6,7,8].map(w=>`<option value="${w}">${w}枠</option>`).join('')
+      :HORSES.map((h,i)=>`<option value="${i}">${names[x]} ${i+1} ${h.name}</option>`).join('');
+    if([...el.options].some(o=>o.value===old))el.value=old;else el.selectedIndex=type==='waku'?x:[1,0,12][x];
+  });
+}
+function renderChecker(){
+  const type=$('ck-type').value,tg=target(),n=type==='waku'?2:type==='win'||type==='place'?1:type==='trio'||type==='tri'?3:2;
+  let k=['ck-a','ck-b','ck-c'].slice(0,n).map(id=>parseInt($(id).value,10));
+  const dup=type!=='waku'&&new Set(k).size<k.length;
+  if(dup){$('ck-p').textContent='–';$('ck-min').textContent='–';$('ck-ev').textContent='–';$('ck-res').textContent='同じ馬は選べません';return}
+  if(!ordered(type))k=k.slice().sort((a,b)=>a-b);
+  const pm=prob(S,type,k),o=parseFloat($('ck-odds').value);
+  $('ck-p').textContent=fp(pm);$('ck-min').textContent=fo(minOdds(pm,tg))+'倍';
+  if(isFinite(o)&&o>=1){const ev=pm*o;$('ck-ev').textContent=Math.round(ev*100)+'%';
+    $('ck-res').innerHTML=ev>=tg?'<span class="pill go">買い</span>':'<span class="pill">見送り</span>'}
+  else{$('ck-ev').textContent='–';$('ck-res').textContent='オッズを入力'}
+}
+function recalc(){S=stats(readP());renderHorses();buildRows();renderChecker()}
+// 当日の馬体重増減 → 能力の加減点（ポンド換算）。3歳の増加は成長分として半分に見る
+function dayAdj(d,y3){let a=d>=20?-2:d>=14?-1:d<=-16?-2.5:d<=-10?-1:0;return y3&&d>0?a/2:a}
+function fromWeights(){
+  const s=HORSES.map((h,i)=>{const v=parseFloat($('w'+(i+1)).value);return h.s*Math.exp(KLB*(isFinite(v)?dayAdj(v,h.y3):h.w0))});
+  const tot=s.reduce((x,y)=>x+y,0);
+  HORSES.forEach((h,i)=>$('p'+(i+1)).value=(s[i]/tot*100).toFixed(2));recalc();
+}
+
+$('axis').insertAdjacentHTML('beforeend',HORSES.map((h,i)=>`<option value="${i+1}">${i+1} ${h.name}</option>`).join(''));
+setCheckerOptions();
+HORSES.forEach((h,i)=>$('p'+(i+1)).addEventListener('change',recalc));
+$('target').addEventListener('change',recalc);
+HORSES.forEach((h,i)=>$('w'+(i+1)).addEventListener('change',fromWeights));
+$('reset').addEventListener('click',()=>{HORSES.forEach((h,i)=>$('w'+(i+1)).value='');fromWeights()});
+document.querySelectorAll('input[name=bt]').forEach(e=>e.addEventListener('change',buildRows));
+$('axis').addEventListener('change',buildRows);$('sort').addEventListener('change',buildRows);
+$('more').addEventListener('click',()=>{shown+=100;renderList()});
+$('ck-type').addEventListener('change',()=>{setCheckerOptions();renderChecker()});
+['ck-a','ck-b','ck-c'].forEach(id=>$(id).addEventListener('change',renderChecker));
+$('ck-odds').addEventListener('input',renderChecker);
+recalc();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
