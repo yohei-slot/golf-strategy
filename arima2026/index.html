@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>有馬記念2026 買い下限オッズ表</title>
-<meta name="claude:search" content="2026年12月27日の第71回有馬記念について、全16頭の予想勝率と、単勝・複勝・枠連・馬連・ワイド・馬単・3連複・3連単の全4,468通りの的中確率と買い下限オッズを一覧できる競馬の期待値計算ツール。目標回収率や各馬の勝率を変えると全通りを再計算し、実際のオッズを入れて買いか見送りかを判定できる。枠色の馬番チップが並ぶ表中心のページ。">
+<meta name="claude:search" content="2026年12月27日の第71回有馬記念について、全16頭の予想勝率と、単勝・複勝・枠連・馬連・ワイド・馬単・3連複・3連単の全4,468通りの的中確率と買い下限オッズを一覧できる競馬の期待値計算ツール。目標回収率や各馬の勝率を変えると全通りを再計算し、実際のオッズを入れて買いか見送りかを判定できる。複数の買い目の合成オッズと資金配分も計算できる。枠色の馬番チップが並ぶ表中心のページ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -126,12 +126,54 @@ select,input,button{font:inherit;color:inherit}select,input{background:var(--sur
       <input id="ck-odds" type="number" inputmode="decimal" min="1" step="0.1" placeholder="例 45.6">
       <span>倍</span>
     </div>
+    <button class="btn" id="ck-add" type="button">この買い目を合成オッズに追加</button>
     <div class="out">
       <div><span>的中確率</span><strong id="ck-p">–</strong></div>
       <div><span>買い下限オッズ</span><strong id="ck-min">–</strong></div>
       <div><span>期待回収率</span><strong id="ck-ev">–</strong></div>
       <div><span>判定</span><strong id="ck-res">–</strong></div>
     </div>
+  </div>
+</section>
+
+<style>
+#syn input,#syn select{min-width:0}#sy-k{flex:1 1 130px}#sy-o{width:96px;text-align:right}#sy-b{width:120px;text-align:right}
+#sy-t th,#sy-t td{padding:7px 6px}#sy-t .ty{display:block;font-size:11px;color:var(--muted);line-height:1.4}#sy-t .arrow{color:var(--muted);margin:0 1px;font-size:11px}
+#sy-t input{width:76px;text-align:right;padding:6px 5px}.del{background:none;border:0;padding:8px 10px;cursor:pointer;color:var(--muted);font-size:16px;line-height:1}.del:hover{color:var(--accent)}
+#sy-msg:empty,#sy-warn:empty{display:none}#sy-warn{background:var(--warn-bg);border-radius:6px;padding:8px 10px;font-size:13px}
+[hidden]{display:none!important}
+</style>
+<section id="syn">
+  <h2>合成オッズを計算する</h2>
+  <p class="note">複数の買い目を、どれが当たっても払い戻しがほぼ同じになるように買ったときの、全体でのオッズです。券種は混ぜられます。馬番を多めに入れるとボックスで追加します（例：ワイドで 8-13-15 → 3点）。</p>
+  <div class="chk">
+    <div class="row">
+      <select id="sy-type" aria-label="追加する券種">
+        <option value="win">単勝</option><option value="place">複勝</option><option value="waku">枠連</option><option value="quin">馬連</option>
+        <option value="wide" selected>ワイド</option><option value="exa">馬単</option><option value="trio">3連複</option><option value="tri">3連単</option>
+      </select>
+      <input id="sy-k" type="text" inputmode="decimal" autocomplete="off" placeholder="馬番 例 8-15" aria-label="馬番（枠連は枠番）">
+      <input id="sy-o" type="number" inputmode="decimal" min="1" step="0.1" placeholder="オッズ" aria-label="追加する買い目のオッズ">
+      <button class="btn" id="sy-add" type="button">追加</button>
+    </div>
+    <p class="note" id="sy-msg" role="status"></p>
+    <div class="scroll" id="sy-wrap" hidden>
+      <table id="sy-t"><thead><tr><th>買い目・的中確率</th><th>オッズ</th><th>金額</th><th>払い戻し</th><th><span aria-label="削除"></span></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="row">
+      <label for="sy-b" class="note">予算</label>
+      <input id="sy-b" type="number" inputmode="numeric" min="100" step="100" value="3000"><span>円</span>
+      <button class="btn" id="sy-clear" type="button">すべて消す</button>
+    </div>
+    <div class="out">
+      <div><span>合成オッズ</span><strong id="sy-odds">–</strong></div>
+      <div><span>どれかが当たる確率</span><strong id="sy-p">–</strong></div>
+      <div><span>合成の買い下限</span><strong id="sy-min">–</strong></div>
+      <div><span>期待回収率</span><strong id="sy-ev">–</strong></div>
+      <div><span>購入額の合計</span><strong id="sy-sum">–</strong></div>
+      <div><span>判定</span><strong id="sy-res">–</strong></div>
+    </div>
+    <p id="sy-warn"></p>
   </div>
 </section>
 
@@ -323,7 +365,100 @@ function renderChecker(){
     $('ck-res').innerHTML=ev>=tg?'<span class="pill go">買い</span>':'<span class="pill">見送り</span>'}
   else{$('ck-ev').textContent='–';$('ck-res').textContent='オッズを入力'}
 }
-function recalc(){S=stats(readP());renderHorses();buildRows();renderChecker()}
+// ---- 合成オッズ ----
+const TN={win:'単勝',place:'複勝',waku:'枠連',quin:'馬連',wide:'ワイド',exa:'馬単',trio:'3連複',tri:'3連単'},SKEY='arima2026-syn';
+const need=t=>t==='win'||t==='place'?1:t==='trio'||t==='tri'?3:2;
+let syn=[];
+function hit(t,k,i,j,l){ // 1着i・2着j・3着lのとき当たりか
+  switch(t){case'win':return k[0]===i;case'place':return k[0]===i||k[0]===j||k[0]===l;
+    case'waku':{const a=HORSES[i].waku,b=HORSES[j].waku;return(k[0]===a&&k[1]===b)||(k[0]===b&&k[1]===a)}
+    case'quin':return(k[0]===i&&k[1]===j)||(k[0]===j&&k[1]===i);case'exa':return k[0]===i&&k[1]===j;
+    case'wide':return k.every(x=>x===i||x===j||x===l);case'trio':return k.every(x=>x===i||x===j||x===l);
+    case'tri':return k[0]===i&&k[1]===j&&k[2]===l}
+}
+function expand(t,ns){ // 入力した番号 → 買い目の配列（多ければボックス）
+  const n=need(t),r=[];
+  if(t==='waku'&&ns.length===2)return[ns.slice().sort((a,b)=>a-b)];
+  if(ns.length===n)return[ordered(t)?ns:ns.slice().sort((a,b)=>a-b)];
+  const go=(c,from)=>{if(c.length===n){r.push(c);return}
+    for(let x=ordered(t)?0:from;x<ns.length;x++)if(!c.includes(ns[x]))go([...c,ns[x]],x+1)};
+  if(!ordered(t))ns=ns.slice().sort((a,b)=>a-b);
+  go([],0);return r;
+}
+function addSyn(t,ks,o){
+  let add=0,upd=0;
+  for(const k of ks){const e=syn.find(b=>b.t===t&&b.k.join()===k.join());
+    if(e){if(o)e.o=o;upd++}else{syn.push({t,k,o:o||''});add++}}
+  buildSyn();return{add,upd};
+}
+function addFromText(){
+  const t=$('sy-type').value,n=need(t),max=t==='waku'?8:16,msg=$('sy-msg');
+  const raw=$('sy-k').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+  const v=(raw.match(/\d+/g)||[]).map(Number),same=t==='waku'&&v.length===2;
+  if(v.length<n){msg.textContent=`${TN[t]}は${t==='waku'?'枠番':'馬番'}を${n}つ以上入れてください。`;return}
+  if(v.some(x=>x<1||x>max)){msg.textContent=`番号は1〜${max}で入れてください。`;return}
+  if(!same&&new Set(v).size<v.length){msg.textContent='同じ番号が重なっています。';return}
+  if(same&&v[0]===v[1]&&HORSES.filter(h=>h.waku===v[0]).length<2){msg.textContent='この枠は1頭だけです。';return}
+  const ks=expand(t,t==='waku'?v:v.map(x=>x-1));
+  if(syn.length+ks.length>120){msg.textContent=`${ks.length}点になります。合計120点以内にしてください。`;return}
+  const o=parseFloat($('sy-o').value),ok=isFinite(o)&&o>=1&&ks.length===1,r=addSyn(t,ks,ok?o:'');
+  msg.textContent=ks.length>1?`ボックス${ks.length}点を入れました。オッズは表に1点ずつ入れてください。`:r.upd?'同じ買い目が登録済みです。'+(ok?'オッズを更新しました。':''):ok?'':'オッズを表に入れてください。';
+  $('sy-k').value='';$('sy-o').value='';$('sy-k').focus();
+}
+function buildSyn(){
+  $('sy-wrap').hidden=!syn.length;
+  $('sy-t').tBodies[0].innerHTML=syn.map((b,x)=>`<tr><td><span class="ty">${TN[b.t]} <span data-p="${x}"></span></span>${label(b.t,b.k)}</td><td><input type="number" inputmode="decimal" min="1" step="0.1" data-o="${x}" value="${b.o}" aria-label="${TN[b.t]} ${b.k.map(n=>b.t==='waku'?n:n+1).join('-')} のオッズ"></td><td data-s="${x}">–</td><td data-r="${x}">–</td><td><button type="button" class="del" data-d="${x}" aria-label="${TN[b.t]} ${b.k.map(n=>b.t==='waku'?n:n+1).join('-')} を削除">×</button></td></tr>`).join('');
+  calcSyn();
+}
+function allot(os,yen){ // 100円単位で、払い戻しがそろうように配分
+  const inv=os.map(o=>1/o),t=inv.reduce((a,b)=>a+b,0),U=Math.max(os.length,Math.floor(yen/100)),u=inv.map(x=>Math.max(1,Math.floor(U*x/t+1e-9)));
+  let s=u.reduce((a,b)=>a+b,0);
+  while(s<U){let m=0;u.forEach((x,i)=>{if(x*os[i]<u[m]*os[m])m=i});u[m]++;s++}
+  while(s>U){let m=-1;u.forEach((x,i)=>{if(x>1&&(m<0||x*os[i]>u[m]*os[m]))m=i});if(m<0)break;u[m]--;s--}
+  return u.map(x=>x*100);
+}
+const yenf=x=>Math.round(x).toLocaleString('ja-JP')+'円';
+function calcSyn(){
+  try{localStorage.setItem(SKEY,JSON.stringify({b:$('sy-b').value,r:syn}))}catch(e){}
+  const q=(a,x)=>$('sy-t').querySelector(`[data-${a}="${x}"]`),tg=target(),warn=[];
+  syn.forEach((b,x)=>{b.p=prob(S,b.t,b.k);q('p',x).textContent=fp(b.p);q('s',x).textContent='–';q('r',x).textContent='–'});
+  const on=syn.map((b,x)=>({...b,x,o:parseFloat(b.o)})).filter(b=>isFinite(b.o)&&b.o>=1);
+  if(on.length<syn.length)warn.push(`オッズが未入力の${syn.length-on.length}点は計算に入れていません。`);
+  if(!on.length){['odds','p','min','ev','sum','res'].forEach(i=>$('sy-'+i).textContent='–');$('sy-warn').textContent=warn.join(' ');return}
+  let any=0,most=0;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(j!==i)for(let l=0;l<N;l++)if(l!==i&&l!==j){
+    let c=0;for(const b of on)if(hit(b.t,b.k,i,j,l))c++;if(c){any+=S.t(i,j,l);if(c>most)most=c}}
+  const so=1/on.reduce((a,b)=>a+1/b.o,0),sp=on.reduce((a,b)=>a+b.p,0),ev=so*sp;
+  const yen=Math.max(0,parseFloat($('sy-b').value)||0),st=allot(on.map(b=>b.o),yen),tot=st.reduce((a,b)=>a+b,0),pay=on.map((b,i)=>st[i]*b.o);
+  on.forEach((b,i)=>{q('s',b.x).textContent=yenf(st[i]);q('r',b.x).textContent=yenf(pay[i])});
+  $('sy-odds').textContent=(Math.floor(so*100+1e-9)/100).toFixed(2)+'倍';$('sy-p').textContent=fp(any);
+  $('sy-min').textContent=(Math.ceil(tg/sp*100-1e-9)/100).toFixed(2)+'倍';$('sy-ev').textContent=Math.round(ev*100)+'%';$('sy-sum').textContent=yenf(tot);
+  $('sy-res').innerHTML=ev>=tg?'<span class="pill go">買い</span>':'<span class="pill">見送り</span>';
+  if(so<1)warn.push('合成オッズが1倍未満です。1点だけ当たっても損になります。');
+  else if(Math.min(...pay)<tot)warn.push('100円単位の端数で、当たっても購入額を下回る買い目があります。予算を増やすと解消します。');
+  if(yen<on.length*100)warn.push(`予算が足りないので、各100円（合計${yenf(tot)}）で計算しています。`);
+  if(most>1)warn.push(`同時に最大${most}点当たる組み合わせです。合成オッズは1点だけ当たった場合の倍率で、重なればそれ以上になります。`);
+  if(on.some(b=>b.t==='place'||b.t==='wide'))warn.push('複勝・ワイドは、オッズ幅の低いほうを入れてください。');
+  $('sy-warn').textContent=warn.join(' ');
+}
+$('sy-add').addEventListener('click',addFromText);
+['sy-k','sy-o'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFromText()}}));
+$('sy-b').addEventListener('input',calcSyn);
+$('sy-t').addEventListener('input',e=>{const x=e.target.dataset.o;if(x!==undefined){syn[x].o=e.target.value;calcSyn()}});
+$('sy-t').addEventListener('click',e=>{const x=e.target.dataset.d;if(x!==undefined){syn.splice(+x,1);buildSyn()}});
+$('sy-clear').addEventListener('click',()=>{syn=[];$('sy-msg').textContent='';buildSyn()});
+$('ck-add').addEventListener('click',()=>{
+  const t=$('ck-type').value,k=['ck-a','ck-b','ck-c'].slice(0,need(t)).map(i=>parseInt($(i).value,10)),btn=$('ck-add');
+  if(t!=='waku'&&new Set(k).size<k.length)return;
+  if(t==='waku'&&k[0]===k[1]&&HORSES.filter(h=>h.waku===k[0]).length<2)return;
+  const o=parseFloat($('ck-odds').value);addSyn(t,[ordered(t)?k:k.sort((a,b)=>a-b)],isFinite(o)&&o>=1?o:'');
+  btn.textContent=`追加しました（全${syn.length}点）`;setTimeout(()=>btn.textContent='この買い目を合成オッズに追加',1500);
+});
+function loadSyn(){
+  try{const d=JSON.parse(localStorage.getItem(SKEY));if(!d)return;if(d.b)$('sy-b').value=d.b;
+    syn=(Array.isArray(d.r)?d.r:[]).filter(b=>TN[b.t]&&Array.isArray(b.k)&&b.k.length===need(b.t)&&b.k.every(n=>Number.isInteger(n)&&(b.t==='waku'?n>=1&&n<=8:n>=0&&n<N))).map(b=>({t:b.t,k:b.k,o:parseFloat(b.o)||''}))}catch(e){syn=[]}
+}
+function recalc(){S=stats(readP());renderHorses();buildRows();renderChecker();calcSyn()}
 // 当日の馬体重増減 → 能力の加減点（ポンド換算）。3歳の増加は成長分として半分に見る
 function dayAdj(d,y3){let a=d>=20?-2:d>=14?-1:d<=-16?-2.5:d<=-10?-1:0;return y3&&d>0?a/2:a}
 function fromWeights(){
@@ -344,7 +479,7 @@ $('more').addEventListener('click',()=>{shown+=100;renderList()});
 $('ck-type').addEventListener('change',()=>{setCheckerOptions();renderChecker()});
 ['ck-a','ck-b','ck-c'].forEach(id=>$(id).addEventListener('change',renderChecker));
 $('ck-odds').addEventListener('input',renderChecker);
-recalc();
+loadSyn();S=stats(readP());buildSyn();recalc();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
