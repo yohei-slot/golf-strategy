@@ -141,19 +141,27 @@ select,input,button{font:inherit;color:inherit}select,input{background:var(--sur
 #sy-t th,#sy-t td{padding:7px 6px}#sy-t .ty{display:block;font-size:11px;color:var(--muted);line-height:1.4}#sy-t .arrow{color:var(--muted);margin:0 1px;font-size:11px}
 #sy-t input{width:76px;text-align:right;padding:6px 5px}.del{background:none;border:0;padding:8px 10px;cursor:pointer;color:var(--muted);font-size:16px;line-height:1}.del:hover{color:var(--accent)}
 #sy-msg:empty,#sy-warn:empty{display:none}#sy-warn{background:var(--warn-bg);border-radius:6px;padding:8px 10px;font-size:13px}
+.pk{display:flex;flex-direction:column;gap:4px}.pk .lb{font-size:12px;font-weight:700;color:var(--muted)}.pk .g{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.pk button{font:inherit;font-weight:700;font-size:15px;height:38px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.pk button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#sy-pick{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
 </style>
 <section id="syn">
   <h2>合成オッズを計算する</h2>
-  <p class="note">複数の買い目を、どれが当たっても払い戻しがほぼ同じになるように買ったときの、全体でのオッズです。券種は混ぜられます。馬番を多めに入れるとボックスで追加します（例：ワイドで 8-13-15 → 3点）。</p>
+  <p class="note">複数の買い目を、どれが当たっても払い戻しがほぼ同じになるように買ったときの、全体でのオッズです。券種は混ぜられます。番号はタップでも、8-15 のような入力でも選べます。必要な数より多く選ぶとボックスになります（例：ワイドで 8-13-15 → 3点）。</p>
   <div class="chk">
     <div class="row">
       <select id="sy-type" aria-label="追加する券種">
         <option value="win">単勝</option><option value="place">複勝</option><option value="waku">枠連</option><option value="quin">馬連</option>
         <option value="wide" selected>ワイド</option><option value="exa">馬単</option><option value="trio">3連複</option><option value="tri">3連単</option>
       </select>
-      <input id="sy-k" type="text" inputmode="decimal" autocomplete="off" placeholder="馬番 例 8-15" aria-label="馬番（枠連は枠番）">
-      <input id="sy-o" type="number" inputmode="decimal" min="1" step="0.1" placeholder="オッズ" aria-label="追加する買い目のオッズ">
+      <select id="sy-mode" aria-label="入れ方"><option value="box">通常・ボックス</option><option value="form">フォーメーション</option></select>
+    </div>
+    <div id="sy-pick"></div>
+    <div class="row">
+      <input id="sy-k" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="馬番 例 8-15" aria-label="馬番（枠連は枠番）">
+      <input id="sy-o" type="number" inputmode="decimal" min="1" step="0.1" placeholder="オッズ" aria-label="追加する買い目のオッズ（1点のとき）">
       <button class="btn" id="sy-add" type="button">追加</button>
     </div>
     <p class="note" id="sy-msg" role="status"></p>
@@ -391,23 +399,57 @@ function addSyn(t,ks,o){
     if(e){if(o)e.o=o;upd++}else{syn.push({t,k,o:o||''});add++}}
   buildSyn();return{add,upd};
 }
+// 番号の選択：通常は入力欄と連動、フォーメーションは着順（頭目）ごと
+let fm=[[],[],[]];
+const isForm=()=>$('sy-mode').value==='form'&&need($('sy-type').value)>1;
+const nums=()=>($('sy-k').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).match(/\d+/g)||[]).map(Number);
+const okWaku=k=>k[0]!==k[1]||HORSES.filter(h=>h.waku===k[0]).length>1;
+function formation(t){
+  const n=need(t),seen=new Set(),r=[];
+  const go=c=>{if(c.length===n){
+      if(t==='waku'?!okWaku(c):new Set(c).size<n)return;
+      const k=ordered(t)?c:c.slice().sort((a,b)=>a-b),id=k.join();if(!seen.has(id)){seen.add(id);r.push(k)}return}
+    for(const x of fm[c.length])go([...c,t==='waku'?x:x-1])};
+  go([]);return r;
+}
+function planned(){ // いまの選択 → {ks} か {err}
+  const t=$('sy-type').value,n=need(t),max=t==='waku'?8:16,w=t==='waku'?'枠番':'馬番';
+  if(isForm()){
+    if(fm.slice(0,n).some(g=>!g.length))return{err:`${n}つの欄すべてで${w}を選んでください。`};
+    const ks=formation(t);return ks.length?{ks}:{err:'成立する組み合わせがありません。'};
+  }
+  const v=nums(),same=t==='waku'&&v.length===2;
+  if(v.length<n)return{err:`${TN[t]}は${w}を${n}つ以上選んでください。`};
+  if(v.some(x=>x<1||x>max))return{err:`番号は1〜${max}で入れてください。`};
+  if(!same&&new Set(v).size<v.length)return{err:'同じ番号が重なっています。'};
+  if(same&&!okWaku(v))return{err:'この枠は1頭だけです。'};
+  return{ks:expand(t,t==='waku'?v:v.map(x=>x-1))};
+}
+function drawPick(){
+  const t=$('sy-type').value,n=need(t),f=isForm(),max=t==='waku'?8:16,u=t==='waku'?'枠':'頭';
+  $('sy-mode').hidden=n<2;$('sy-k').hidden=f;$('sy-k').placeholder=t==='waku'?'枠番 例 4-8':n===1?'馬番 例 8':n===3?'馬番 例 8-13-15':'馬番 例 8-15';
+  const names=!f?[t==='waku'?'枠番を選ぶ':ordered(t)?'馬番を選ぶ（着順にタップ）':'馬番を選ぶ']:ordered(t)?['1着','2着','3着'].slice(0,n):[1,2,3].slice(0,n).map(x=>x+u+'目');
+  $('sy-pick').innerHTML=names.map((nm,g)=>`<div class="pk" role="group" aria-label="${nm}"><span class="lb">${nm}</span><div class="g">${Array.from({length:max},(_,i)=>`<button type="button" data-g="${g}" data-n="${i+1}">${i+1}</button>`).join('')}</div></div>`).join('');
+  markPick();
+}
+function markPick(){
+  const f=isForm(),v=f?null:nums();
+  $('sy-pick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(f?fm[b.dataset.g]:v).includes(+b.dataset.n)));
+  const r=planned();$('sy-add').textContent=r.ks&&r.ks.length>1?`${r.ks.length}点を追加`:'追加';
+  $('sy-o').disabled=!!(r.ks&&r.ks.length>1);
+}
 function addFromText(){
-  const t=$('sy-type').value,n=need(t),max=t==='waku'?8:16,msg=$('sy-msg');
-  const raw=$('sy-k').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
-  const v=(raw.match(/\d+/g)||[]).map(Number),same=t==='waku'&&v.length===2;
-  if(v.length<n){msg.textContent=`${TN[t]}は${t==='waku'?'枠番':'馬番'}を${n}つ以上入れてください。`;return}
-  if(v.some(x=>x<1||x>max)){msg.textContent=`番号は1〜${max}で入れてください。`;return}
-  if(!same&&new Set(v).size<v.length){msg.textContent='同じ番号が重なっています。';return}
-  if(same&&v[0]===v[1]&&HORSES.filter(h=>h.waku===v[0]).length<2){msg.textContent='この枠は1頭だけです。';return}
-  const ks=expand(t,t==='waku'?v:v.map(x=>x-1));
-  if(syn.length+ks.length>120){msg.textContent=`${ks.length}点になります。合計120点以内にしてください。`;return}
-  const o=parseFloat($('sy-o').value),ok=isFinite(o)&&o>=1&&ks.length===1,r=addSyn(t,ks,ok?o:'');
-  msg.textContent=ks.length>1?`ボックス${ks.length}点を入れました。オッズは表に1点ずつ入れてください。`:r.upd?'同じ買い目が登録済みです。'+(ok?'オッズを更新しました。':''):ok?'':'オッズを表に入れてください。';
-  $('sy-k').value='';$('sy-o').value='';$('sy-k').focus();
+  const t=$('sy-type').value,msg=$('sy-msg'),r=planned();
+  if(r.err){msg.textContent=r.err;return}
+  const ks=r.ks,fresh=ks.filter(k=>!syn.some(b=>b.t===t&&b.k.join()===k.join())).length;
+  if(syn.length+fresh>200){msg.textContent=`${ks.length}点になります。合計200点以内にしてください。`;return}
+  const o=parseFloat($('sy-o').value),ok=isFinite(o)&&o>=1&&ks.length===1,d=addSyn(t,ks,ok?o:'');
+  msg.textContent=ks.length>1?`${isForm()?'フォーメーション':need(t)===1?'':'ボックス'}${d.add}点を追加しました${d.upd?`（${d.upd}点は登録済み）`:''}。オッズを表に入れてください。`:d.upd?'同じ買い目が登録済みです。'+(ok?'オッズを更新しました。':''):ok?'追加しました。':'追加しました。オッズを表に入れてください。';
+  $('sy-k').value='';$('sy-o').value='';fm=[[],[],[]];markPick();
 }
 function buildSyn(){
   $('sy-wrap').hidden=!syn.length;
-  $('sy-t').tBodies[0].innerHTML=syn.map((b,x)=>`<tr><td><span class="ty">${TN[b.t]} <span data-p="${x}"></span></span>${label(b.t,b.k)}</td><td><input type="number" inputmode="decimal" min="1" step="0.1" data-o="${x}" value="${b.o}" aria-label="${TN[b.t]} ${b.k.map(n=>b.t==='waku'?n:n+1).join('-')} のオッズ"></td><td data-s="${x}">–</td><td data-r="${x}">–</td><td><button type="button" class="del" data-d="${x}" aria-label="${TN[b.t]} ${b.k.map(n=>b.t==='waku'?n:n+1).join('-')} を削除">×</button></td></tr>`).join('');
+  $('sy-t').tBodies[0].innerHTML=syn.map((b,x)=>`<tr><td><span class="ty">${TN[b.t]} <span data-p="${x}"></span></span>${label(b.t,b.k)}</td><td><input type="number" inputmode="decimal" min="1" step="0.1" data-o="${x}" enterkeyhint="next" value="${b.o}" aria-label="${TN[b.t]} ${b.k.map(n=>b.t==='waku'?n:n+1).join('-')} のオッズ"></td><td data-s="${x}">–</td><td data-r="${x}">–</td><td><button type="button" class="del" data-d="${x}" aria-label="${TN[b.t]} ${b.k.map(n=>b.t==='waku'?n:n+1).join('-')} を削除">×</button></td></tr>`).join('');
   calcSyn();
 }
 function allot(os,yen){ // 100円単位で、払い戻しがそろうように配分
@@ -442,6 +484,15 @@ function calcSyn(){
   $('sy-warn').textContent=warn.join(' ');
 }
 $('sy-add').addEventListener('click',addFromText);
+$('sy-type').addEventListener('change',()=>{fm=[[],[],[]];$('sy-k').value='';$('sy-msg').textContent='';drawPick()});
+$('sy-mode').addEventListener('change',()=>{$('sy-msg').textContent='';drawPick()});
+$('sy-k').addEventListener('input',markPick);
+$('sy-pick').addEventListener('click',e=>{const n=+e.target.dataset.n;if(!n)return;
+  if(isForm()){const g=fm[e.target.dataset.g],x=g.indexOf(n);x<0?g.push(n):g.splice(x,1)}
+  else{const v=nums(),x=v.indexOf(n);x<0?v.push(n):v.splice(x,1);$('sy-k').value=v.join('-')}
+  $('sy-msg').textContent='';markPick()});
+$('sy-t').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.dataset.o===undefined)return;e.preventDefault();
+  const nx=$('sy-t').querySelector(`[data-o="${+e.target.dataset.o+1}"]`);nx?nx.focus():e.target.blur()});
 ['sy-k','sy-o'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFromText()}}));
 $('sy-b').addEventListener('input',calcSyn);
 $('sy-t').addEventListener('input',e=>{const x=e.target.dataset.o;if(x!==undefined){syn[x].o=e.target.value;calcSyn()}});
@@ -479,7 +530,7 @@ $('more').addEventListener('click',()=>{shown+=100;renderList()});
 $('ck-type').addEventListener('change',()=>{setCheckerOptions();renderChecker()});
 ['ck-a','ck-b','ck-c'].forEach(id=>$(id).addEventListener('change',renderChecker));
 $('ck-odds').addEventListener('input',renderChecker);
-loadSyn();S=stats(readP());buildSyn();recalc();
+drawPick();loadSyn();S=stats(readP());buildSyn();recalc();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
